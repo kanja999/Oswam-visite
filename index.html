@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Organizer Foto &amp; Video</title>
+<meta name="theme-color" content="#c4501b">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--text:#1d1d1b;--muted:#6b6a66;--accent:#c4501b;--accent-t:#fff;--line:#e2e0da;--danger:#b3261e;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#171716;--card:#232321;--text:#f0eee8;--muted:#9c9a93;--accent:#e8774a;--accent-t:#1a1a18;--line:#363633;--danger:#f2b8b5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem;margin:0}
+h2{font-size:1.1rem;margin:0 0 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.sub{color:var(--muted);font-size:.9rem;margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+video,canvas,img.big{display:block;max-width:100%;width:100%;height:auto;border-radius:8px;background:#000}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}
+button.main{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+textarea{resize:vertical}
+label.f{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns button{flex:1 1 auto}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1}
+.tabs button.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+.hint{color:var(--muted);font-size:.85rem;margin-top:8px}
+.err{color:var(--danger);font-size:.9rem;margin-top:8px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters .wide{grid-column:1/-1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:.85rem;cursor:pointer;color:var(--text)}
+.chip.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:block;width:100%}
+.item .th{aspect-ratio:3/4;background:#000;position:relative}
+.item .th img{width:100%;height:100%;object-fit:cover;display:block}
+.item .kind{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;font-size:.72rem;padding:2px 7px;border-radius:6px}
+.item .meta{padding:8px 10px}
+.item .nm{font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .dt{font-size:.78rem;color:var(--muted)}
+.item .tg{font-size:.78rem;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .us{font-size:.78rem;color:var(--muted)}
+.urow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.urow input[type=date]{flex:1 1 140px;width:auto}
+.empty{text-align:center;color:var(--muted);padding:32px 12px}
+progress{width:100%;height:10px;margin-top:10px;accent-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.time{font-variant-numeric:tabular-nums;font-size:.95rem}
+input[type=range]{width:100%;accent-color:var(--accent);margin:12px 0 4px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.95rem;flex-wrap:wrap}
+.chk input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.chk select{width:auto}
+.tgrid{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr 1fr;gap:6px;margin-top:10px}
+.tgrid label{font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.tgrid input{width:100%;font:inherit;font-size:.95rem;padding:8px 2px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+#b64{width:100%;height:110px;margin-top:10px;font:.72rem/1.3 ui-monospace,Menlo,Consolas,monospace;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);resize:vertical;word-break:break-all}
+.pnote{white-space:pre-wrap;color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.stagebox{display:flex;justify-content:center;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/16px 16px;border-radius:12px;padding:8px;min-height:120px;align-items:center}
+#eWrap{position:relative;overflow:hidden;touch-action:none;cursor:grab;outline:1px solid var(--line)}
+#eCv{display:block;width:100%;height:100%}
+#eCrop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none}
+#eCrop i{position:absolute;width:24px;height:24px;background:var(--accent);border:2px solid #fff;border-radius:50%;pointer-events:auto;touch-action:none;margin:-12px 0 0 -12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g4 label{font-size:.78rem;color:var(--muted)}
+.g4 input,.ednum{width:100%;font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.g4 input[readonly]{opacity:.7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<!-- MASUK -->
+<section id="authView" hidden>
+  <h1>Organizer Foto &amp; Video</h1>
+  <p class="sub">Simpan koleksi pribadimu, cari saat dibutuhkan, lalu ambil frame dengan time stamp.</p>
+  <div class="card" style="margin-top:16px">
+    <h2>Masuk atau daftar</h2>
+    <div class="btns"><button class="main" id="google">Masuk dengan Google</button></div>
+    <p class="hint">Atau pakai email dan kata sandi:</p>
+    <label class="f" for="em">Email</label>
+    <input type="email" id="em" autocomplete="email">
+    <label class="f" for="pw">Kata sandi (minimal 6 karakter)</label>
+    <input type="password" id="pw" autocomplete="current-password">
+    <div class="btns"><button class="main" id="login">Masuk</button><button id="signup">Daftar akun baru</button></div>
+    <p class="err" id="autherr"></p>
+  </div>
+</section>
+
+<!-- APLIKASI -->
+<section id="appView" hidden>
+  <div class="top">
+    <div><h1>Koleksiku</h1><p class="sub" id="who"></p></div>
+    <button id="logout">Keluar</button>
+  </div>
+
+  <div id="mainViews">
+    <div class="tabs">
+      <button id="tabLib" class="on">Koleksi</button>
+      <button id="tabUp">Unggah</button>
+    </div>
+
+    <!-- KOLEKSI -->
+    <div id="libView">
+      <div class="card">
+        <div class="filters">
+          <input type="text" id="q" class="wide" placeholder="Cari nama atau catatan">
+          <select id="fFolder" aria-label="Folder"></select>
+          <select id="fSort" aria-label="Urutan">
+            <option value="desc">Terbaru diunggah</option>
+            <option value="asc">Terlama diunggah</option>
+            <option value="used">Terakhir dipakai</option>
+          </select>
+          <select id="fMatch" class="wide" aria-label="Cara mencocokkan #tag">
+            <option value="all">Tampilkan yang memuat semua # terpilih</option>
+            <option value="any">Tampilkan yang memuat salah satu # terpilih</option>
+          </select>
+          <select id="fUse" aria-label="Status pemakaian">
+            <option value="">Semua status pemakaian</option>
+            <option value="none">Belum pernah dipakai</option>
+            <option value="used">Pernah dipakai</option>
+          </select>
+          <input type="date" id="fUseDate" aria-label="Dipakai pada tanggal">
+          <p class="hint wide" style="margin:0">Kolom tanggal di kanan: tampilkan yang dipakai pada tanggal itu (kosongkan untuk semua).</p>
+        </div>
+        <div class="chips" id="tagChips"></div>
+        <div class="btns"><button id="tagClear" hidden>Hapus pilihan #</button></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden></p>
+    </div>
+
+    <!-- UNGGAH -->
+    <div id="upView" hidden>
+      <div class="card">
+        <h2>Unggah video atau foto</h2>
+        <label class="f" for="upFile">File (boleh lebih dari satu)</label>
+        <input type="file" id="upFile" accept="video/*,image/*" multiple>
+        <label class="f" for="upFolderSel">Folder</label>
+        <select id="upFolderSel"></select>
+        <input type="text" id="upFolderNew" placeholder="Nama folder baru" style="margin-top:8px" hidden>
+        <label class="f" for="upNote">Catatan (tulis #tag untuk mengelompokkan)</label>
+        <textarea id="upNote" rows="3" placeholder="Contoh: Pantai Kuta sore hari #pantai #keluarga"></textarea>
+        <p class="hint" id="upTagHint" hidden>Ketuk untuk menambah # yang sudah ada (boleh lebih dari satu):</p>
+        <div class="chips" id="upTagPick"></div>
+        <div class="btns"><button class="main" id="upGo">Unggah</button></div>
+        <progress id="upProg" max="1" value="0" hidden></progress>
+        <p class="hint" id="upMsg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROSES (alat Ambil Frame) -->
+  <div id="procView" hidden>
+    <div class="top">
+      <button id="back">Kembali ke koleksi</button>
+      <button class="danger" id="del">Hapus dari koleksi</button>
+    </div>
+    <div class="card">
+      <div class="row"><h2 id="pName" style="margin:0"></h2><button id="editBtn">Edit detail</button></div>
+      <p class="sub" id="pInfo"></p>
+      <p class="pnote" id="pNote"></p>
+      <p class="hint" id="pId" style="word-break:break-all"></p>
+      <div class="btns"><button id="copyId">Salin ID Cloudinary</button><button id="openFile">Buka file asli</button></div>
+      <p class="hint" id="idMsg"></p>
+    </div>
+    <div class="card" id="editCard" hidden>
+      <h2>Edit detail</h2>
+      <label class="f" for="edName">Nama</label>
+      <input type="text" id="edName">
+      <label class="f" for="edFolderSel">Folder</label>
+      <select id="edFolderSel"></select>
+      <input type="text" id="edFolderNew" placeholder="Nama folder baru" style="margin-top:8px" hidden>
+      <label class="f" for="edNote">Catatan (tulis #tag untuk mengelompokkan)</label>
+      <textarea id="edNote" rows="3"></textarea>
+      <p class="hint" id="edTagHint" hidden>Ketuk untuk menambah # yang sudah ada (boleh lebih dari satu):</p>
+      <div class="chips" id="edTagPick"></div>
+      <div class="btns"><button class="main" id="edSave">Simpan perubahan</button><button id="edCancel">Batal</button></div>
+      <p class="err" id="edErr"></p>
+    </div>
+    <div class="card" id="useCard">
+      <h2>Riwayat pemakaian</h2>
+      <p class="hint" id="useSum" style="margin:0 0 6px"></p>
+      <div id="useList"></div>
+      <label class="f" for="useDate">Tanggal pemakaian (bebas dipilih)</label>
+      <input type="date" id="useDate">
+      <div class="btns"><button class="main" id="useAdd">+ Tambah pemakaian</button></div>
+      <p class="err" id="useErr"></p>
+    </div>
+    <div class="card" id="player">
+      <video id="vid" playsinline muted preload="auto" crossorigin="anonymous"></video>
+      <img class="big" id="photo" alt="Foto" crossorigin="anonymous" hidden>
+      <div id="vctl">
+        <input type="range" id="seek" min="0" max="1" step="0.001" value="0">
+        <div class="row"><span class="time" id="tcur">0:00.000</span><span class="time" id="tdur">0:00.000</span></div>
+        <div class="btns"><button id="playbtn">Putar</button><button id="m1">−1 frame</button><button id="p1">+1 frame</button></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="ts" checked> Tambahkan time stamp (dd/mm/yyyy, jam:menit:detik)</label>
+      <div class="chk">Waktu:
+        <select id="tmode"><option value="auto">Otomatis (waktu perangkat)</option><option value="upload">Tanggal upload</option><option value="manual">Manual</option></select>
+      </div>
+      <div id="tman" hidden>
+        <div class="tgrid">
+          <label>Tgl<input type="number" inputmode="numeric" id="td" min="1" max="31"></label>
+          <label>Bln<input type="number" inputmode="numeric" id="tm" min="1" max="12"></label>
+          <label>Tahun<input type="number" inputmode="numeric" id="ty" min="1900" max="9999"></label>
+          <label>Jam<input type="number" inputmode="numeric" id="th" min="0" max="23"></label>
+          <label>Menit<input type="number" inputmode="numeric" id="tn" min="0" max="59"></label>
+          <label>Detik<input type="number" inputmode="numeric" id="tsc" min="0" max="59"></label>
+        </div>
+        <div class="btns"><button id="tnow">Pakai waktu sekarang</button></div>
+      </div>
+      <div class="chk">Posisi:
+        <select id="pos"><option value="c">Tengah</option><option value="tl">Kiri atas</option><option value="tr">Kanan atas</option><option value="bl">Kiri bawah</option><option value="br">Kanan bawah</option></select>
+      </div>
+      <div class="btns"><button class="main" id="grab">Ambil frame &amp; edit</button><button id="quick">Langsung buat hasil</button></div>
+      <p class="hint">Hasil selalu berukuran 640×852 px. Time stamp ditempel paling akhir.</p>
+      <p class="err" id="perr"></p>
+    </div>
+
+    <div class="card" id="edtCard" hidden>
+      <h2>Editor</h2>
+      <div class="stagebox"><div id="eWrap"><canvas id="eCv"></canvas>
+        <div id="eCrop"><i data-h="nw" style="left:0;top:0"></i><i data-h="ne" style="left:100%;top:0"></i><i data-h="se" style="left:100%;top:100%"></i><i data-h="sw" style="left:0;top:100%"></i></div>
+      </div></div>
+      <p class="hint">Rasio crop dikunci 640:852. Geser titik di sudut untuk mengubah ukuran crop, geser di luar titik untuk memindahkan foto.</p>
+
+      <label class="f">Crop (piksel)</label>
+      <div class="g4">
+        <label>X<input type="number" id="eCx" inputmode="numeric"></label>
+        <label>Y<input type="number" id="eCy" inputmode="numeric"></label>
+        <label>Lebar<input type="number" id="eCw" inputmode="numeric"></label>
+        <label>Tinggi<input type="number" id="eCh" readonly></label>
+      </div>
+      <div class="btns"><button id="eCrReset">Crop maksimal</button><button id="eCrExact">Crop 640×852 px asli</button></div>
+      <p class="hint" id="eStage"></p>
+      <p class="hint" id="eOut"></p>
+      <p class="hint" id="eMsg"></p>
+
+      <label class="f">Posisi foto</label>
+      <div class="btns"><button id="ePl">◀ Kiri</button><button id="ePr">Kanan ▶</button><button id="ePu">▲</button><button id="ePd">▼</button><button id="ePReset">Reset posisi</button></div>
+      <p class="hint">Setiap tekan = 10 px. Offset: <span id="eOff">0, 0</span></p>
+
+      <label class="f">Rotasi (derajat)</label>
+      <div class="row"><input type="range" id="eRs" min="-180" max="180" step="0.1" value="0" style="flex:1"><div style="width:90px"><input type="number" id="eRn" step="0.1" value="0" class="ednum"></div></div>
+      <div class="btns"><button id="eR90m">−90°</button><button id="eR90p">+90°</button><button id="eRReset">Reset</button></div>
+      <label class="chk"><input type="radio" name="eMode" value="expand" checked> Kanvas membesar (gambar utuh)</label>
+      <label class="chk"><input type="radio" name="eMode" value="fixed"> Kanvas tetap (sudut terpotong)</label>
+      <div class="chk">Warna latar area kosong <input type="color" id="eBg" value="#ffffff"></div>
+
+      <label class="f">Zoom foto (%)</label>
+      <div class="row"><input type="range" id="eZs" min="1" max="5" step="0.01" value="1" style="flex:1"><div style="width:90px"><input type="number" id="eZn" step="1" value="100" class="ednum"></div></div>
+      <label class="chk"><input type="checkbox" id="eAuto" checked> Zoom otomatis menutupi sudut kosong</label>
+
+      <div class="btns"><button class="main" id="eMake">Buat hasil 640×852</button><button id="eClose">Tutup editor</button></div>
+    </div>
+
+    <div class="card" id="result" hidden>
+      <canvas id="cv"></canvas>
+      <div class="row" style="margin-top:12px"><span class="time" id="info"></span></div>
+      <div class="row" style="margin-top:12px"><span>Kualitas JPG</span><input type="range" id="rq" min="10" max="100" value="95" style="flex:1;margin:0"><b id="rqv">95</b></div>
+      <div class="btns"><button class="main" id="save">Simpan JPEG</button></div>
+      <label class="chk"><input type="checkbox" id="pre" checked> Sertakan awalan data:image/jpeg;base64,</label>
+      <textarea id="b64" readonly spellcheck="false" placeholder="Base64 muncul di sini setelah gambar diproses"></textarea>
+      <div class="row"><span class="hint" id="b64info"></span></div>
+      <div class="btns"><button id="copy">Salin base64</button><button id="share">Bagikan</button></div>
+      <p class="hint" id="msg"></p>
+      <img class="big" id="img" alt="Hasil frame" hidden>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script type="module">
+/* ============ PENGATURAN: isi dengan milikmu ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyD6MAUYuayIRsvDhyIAm6XB-IqXPcO5nxM",
+  authDomain: "oswam-visit.firebaseapp.com",
+  projectId: "oswam-visit",
+  storageBucket: "oswam-visit.firebasestorage.app",
+  messagingSenderId: "40544421630",
+  appId: "1:40544421630:web:63c66819105a71fc6607af"
+};
+const CLOUD_NAME = "xyt9oube";        // dari dashboard Cloudinary
+const UPLOAD_PRESET = "Oswam-visit";  // preset bertipe Unsigned
+/* ========================================================= */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, deleteDoc, doc, serverTimestamp, updateDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let user = null, items = [], current = null;
+const activeTags = new Set();
+let vStage = 0;
+
+/* ---------- Masuk / daftar ---------- */
+function authMsg(e){
+  const c = (e && e.code) || '';
+  const map = {
+    'auth/invalid-email':'Format email tidak valid.',
+    'auth/missing-password':'Isi kata sandi.',
+    'auth/weak-password':'Kata sandi minimal 6 karakter.',
+    'auth/email-already-in-use':'Email ini sudah terdaftar. Gunakan Masuk.',
+    'auth/invalid-credential':'Email atau kata sandi salah.',
+    'auth/user-not-found':'Email atau kata sandi salah.',
+    'auth/wrong-password':'Email atau kata sandi salah.',
+    'auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.',
+    'auth/operation-not-allowed':'Metode masuk ini belum diaktifkan di Firebase Authentication.',
+    'auth/unauthorized-domain':'Domain ini belum ada di Authorized domains Firebase. Tambahkan domain GitHub Pages-mu.',
+    'auth/popup-blocked':'Jendela masuk diblokir browser. Izinkan pop-up lalu coba lagi.',
+    'auth/popup-closed-by-user':'Jendela masuk ditutup sebelum selesai.',
+    'auth/cancelled-popup-request':'Permintaan masuk dibatalkan. Coba lagi.'
+  };
+  return map[c] || ('Gagal: ' + (c || (e && e.message) || 'tidak diketahui'));
+}
+$('login').onclick = async () => {
+  $('autherr').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); }
+  catch (e) { $('autherr').textContent = authMsg(e); }
+};
+$('signup').onclick = async () => {
+  $('autherr').textContent = '';
+  try { await createUserWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); }
+  catch (e) { $('autherr').textContent = authMsg(e); }
+};
+$('google').onclick = async () => {
+  $('autherr').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('autherr').textContent = authMsg(e); }
+};
+$('logout').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  user = u;
+  $('authView').hidden = !!u;
+  $('appView').hidden = !u;
+  if (u) {
+    $('who').textContent = u.email;
+    closeProcessor();
+    showTab('lib');
+    fillFolderSel('upFolderSel', 'upFolderNew', '');
+    await loadItems();
+  } else {
+    items = []; $('pw').value = '';
+  }
+});
+
+/* ---------- Tab ---------- */
+function showTab(t){
+  $('libView').hidden = t !== 'lib';
+  $('upView').hidden = t !== 'up';
+  $('tabLib').classList.toggle('on', t === 'lib');
+  $('tabUp').classList.toggle('on', t === 'up');
+}
+$('tabLib').onclick = () => showTab('lib');
+$('tabUp').onclick = () => showTab('up');
+
+/* ---------- Data ---------- */
+function parseTags(note){
+  const out = new Set();
+  (note.match(/#[\p{L}\p{N}_]+/gu) || []).forEach(t => out.add(t.slice(1).toLowerCase()));
+  return [...out];
+}
+async function loadItems(){
+  $('empty').hidden = true;
+  try {
+    const snap = await getDocs(query(collection(db, 'items'), where('uid', '==', user.uid)));
+    items = snap.docs.map(d => {
+      const x = d.data();
+      return { id: d.id, ...x, uses: Array.isArray(x.uses) ? x.uses : [], ms: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : Date.now() };
+    });
+  } catch (e) {
+    items = [];
+    $('empty').hidden = false;
+    $('empty').textContent = 'Koleksi gagal dimuat: ' + (e.code || e.message) + '. Periksa aturan Firestore dan koneksi.';
+    return;
+  }
+  render();
+}
+function fmtDate(ms){
+  return new Date(ms).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+function fmtDay(ds){
+  const p = String(ds).split('-');
+  if (p.length !== 3) return ds;
+  return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+function lastUse(i){ return (i.uses || []).reduce((m, u) => u.date > m ? u.date : m, ''); }
+function thumb(it){
+  if (!it.url || it.url.indexOf('/upload/') < 0) return '';
+  if (it.type === 'video')
+    return it.url.replace('/upload/', '/upload/so_0,w_300,h_400,c_fill,f_jpg/').replace(/\.[^./]+$/, '.jpg');
+  return it.url.replace('/upload/', '/upload/w_300,h_400,c_fill,f_auto/');
+}
+
+/* ---------- Tampilan koleksi ---------- */
+function getFolders(){
+  return [...new Set(items.map(i => i.folder || '').filter(Boolean))].sort((a,b) => a.localeCompare(b,'id'));
+}
+function toggleNew(selId, newId){ $(newId).hidden = $(selId).value !== '__new__'; }
+function fillFolderSel(selId, newId, want){
+  const sel = $(selId), folders = getFolders();
+  const cur = want !== undefined ? want : sel.value;
+  sel.innerHTML = '';
+  sel.add(new Option('Tanpa folder', ''));
+  folders.forEach(f => sel.add(new Option(f, f)));
+  sel.add(new Option('+ Buat folder baru…', '__new__'));
+  sel.value = (cur === '__new__' || cur === '' || folders.includes(cur)) ? cur : '';
+  toggleNew(selId, newId);
+}
+function folderValue(selId, newId){
+  const v = $(selId).value;
+  return v === '__new__' ? $(newId).value.trim() : v;
+}
+function allTags(){
+  const c = {};
+  items.forEach(i => (i.tags || []).forEach(t => c[t] = (c[t] || 0) + 1));
+  return c;
+}
+function sortedTags(c){
+  return Object.keys(c).sort((a,b) => c[b]-c[a] || a.localeCompare(b,'id'));
+}
+function renderTagPickers(){
+  const tags = sortedTags(allTags());
+  [['upTagPick','upNote','upTagHint'], ['edTagPick','edNote','edTagHint']].forEach(p => {
+    const box = $(p[0]); box.innerHTML = '';
+    $(p[2]).hidden = !tags.length;
+    tags.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = '#' + t;
+      b.onclick = () => {
+        const ta = $(p[1]);
+        if (parseTags(ta.value).includes(t)) return;
+        ta.value = (ta.value.replace(/\s+$/, '') + ' #' + t).trim();
+      };
+      box.appendChild(b);
+    });
+  });
+}
+function tagOk(i){
+  if (!activeTags.size) return true;
+  const t = i.tags || [], sel = [...activeTags];
+  return $('fMatch').value === 'any' ? sel.some(x => t.includes(x)) : sel.every(x => t.includes(x));
+}
+
+function render(){
+  // folder
+  const folders = getFolders();
+  const cur = $('fFolder').value;
+  $('fFolder').innerHTML = '';
+  $('fFolder').add(new Option('Semua folder', ''));
+  folders.forEach(f => $('fFolder').add(new Option(f, f)));
+  $('fFolder').value = folders.includes(cur) ? cur : '';
+  fillFolderSel('upFolderSel', 'upFolderNew');
+
+  // tag (boleh pilih lebih dari satu)
+  const counts = allTags();
+  [...activeTags].forEach(t => { if (!counts[t]) activeTags.delete(t); });
+  $('tagChips').innerHTML = '';
+  sortedTags(counts).forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (activeTags.has(t) ? ' on' : '');
+    b.textContent = '#' + t + ' (' + counts[t] + ')';
+    b.onclick = () => { if (activeTags.has(t)) activeTags.delete(t); else activeTags.add(t); render(); };
+    $('tagChips').appendChild(b);
+  });
+  $('tagClear').hidden = !activeTags.size;
+  renderTagPickers();
+
+  // saring + urutkan
+  const q = $('q').value.trim().toLowerCase(), fd = $('fFolder').value, dir = $('fSort').value;
+  const fu = $('fUse').value, fdate = $('fUseDate').value;
+  const list = items.filter(i =>
+    (!fd || i.folder === fd) &&
+    tagOk(i) &&
+    (!fu || (fu === 'none' ? !(i.uses || []).length : (i.uses || []).length > 0)) &&
+    (!fdate || (i.uses || []).some(u => u.date === fdate)) &&
+    (!q || (i.name || '').toLowerCase().includes(q) || (i.note || '').toLowerCase().includes(q))
+  ).sort((a,b) => {
+    if (dir === 'used') { const la = lastUse(a), lb = lastUse(b); return lb.localeCompare(la) || b.ms - a.ms; }
+    return dir === 'asc' ? a.ms - b.ms : b.ms - a.ms;
+  });
+
+  const grid = $('grid'); grid.innerHTML = '';
+  list.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'item';
+    const th = document.createElement('div'); th.className = 'th';
+    const t = thumb(it);
+    if (t) { const im = document.createElement('img'); im.src = t; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); }
+    const k = document.createElement('span'); k.className = 'kind'; k.textContent = it.type === 'video' ? 'Video' : 'Foto'; th.appendChild(k);
+    const m = document.createElement('div'); m.className = 'meta';
+    const n = document.createElement('div'); n.className = 'nm'; n.textContent = it.name || 'Tanpa nama';
+    const d = document.createElement('div'); d.className = 'dt'; d.textContent = fmtDate(it.ms) + (it.folder ? ' · ' + it.folder : '');
+    m.append(n, d);
+    if ((it.tags || []).length) { const g = document.createElement('div'); g.className = 'tg'; g.textContent = it.tags.map(x => '#' + x).join(' '); m.appendChild(g); }
+    const nu = (it.uses || []).length;
+    const us = document.createElement('div'); us.className = 'us';
+    us.textContent = nu ? 'Dipakai ' + nu + 'x · terakhir ' + fmtDay(lastUse(it)) : 'Belum pernah dipakai';
+    m.appendChild(us);
+    b.append(th, m);
+    b.onclick = () => openProcessor(it);
+    grid.appendChild(b);
+  });
+
+  const em = $('empty');
+  if (!items.length) { em.hidden = false; em.textContent = 'Koleksi masih kosong. Buka tab Unggah untuk menambahkan video atau foto pertama.'; }
+  else if (!list.length) { em.hidden = false; em.textContent = 'Tidak ada yang cocok dengan pencarian atau filter ini.'; }
+  else em.hidden = true;
+}
+['q'].forEach(id => $(id).addEventListener('input', render));
+$('fFolder').onchange = render;
+$('fSort').onchange = render;
+$('fMatch').onchange = render;
+$('fUse').onchange = render;
+$('fUseDate').onchange = render;
+$('tagClear').onclick = () => { activeTags.clear(); render(); };
+$('upFolderSel').onchange = () => toggleNew('upFolderSel', 'upFolderNew');
+$('edFolderSel').onchange = () => toggleNew('edFolderSel', 'edFolderNew');
+
+/* ---------- Unggah ---------- */
+function cloudUpload(file, onProg){
+  return new Promise((res, rej) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', UPLOAD_PRESET);
+    fd.append('folder', 'organizer/' + user.uid);
+    const x = new XMLHttpRequest();
+    x.open('POST', 'https://api.cloudinary.com/v1_1/' + CLOUD_NAME + '/auto/upload');
+    x.upload.onprogress = e => { if (e.lengthComputable) onProg(e.loaded / e.total); };
+    x.onload = () => {
+      let j = {};
+      try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status >= 200 && x.status < 300 && j.secure_url) res(j);
+      else rej(new Error((j.error && j.error.message) || 'Cloudinary menolak file (kode ' + x.status + ')'));
+    };
+    x.onerror = () => rej(new Error('Koneksi terputus'));
+    x.send(fd);
+  });
+}
+$('upGo').onclick = async () => {
+  const files = [...$('upFile').files];
+  const msg = $('upMsg'), prog = $('upProg');
+  if (!files.length) { msg.textContent = 'Pilih minimal satu file dulu.'; return; }
+  const folder = folderValue('upFolderSel', 'upFolderNew'), note = $('upNote').value.trim(), tags = parseTags(note);
+  if ($('upFolderSel').value === '__new__' && !folder) { msg.textContent = 'Isi nama folder baru, atau pilih folder yang sudah ada.'; return; }
+  $('upGo').disabled = true; prog.hidden = false;
+  let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    msg.textContent = 'Mengunggah ' + (i+1) + ' dari ' + files.length + ': ' + f.name;
+    prog.value = 0;
+    try {
+      const r = await cloudUpload(f, p => prog.value = p);
+      await addDoc(collection(db, 'items'), {
+        uid: user.uid,
+        url: r.secure_url,
+        publicId: r.public_id,
+        type: r.resource_type === 'video' ? 'video' : 'photo',
+        name: f.name.replace(/\.[^.]+$/, '') || 'Tanpa nama',
+        folder, note, tags,
+        createdAt: serverTimestamp()
+      });
+      ok++;
+    } catch (e) {
+      msg.textContent = 'Gagal mengunggah ' + f.name + ': ' + e.message;
+      $('upGo').disabled = false; prog.hidden = true;
+      if (ok) await loadItems();
+      return;
+    }
+  }
+  $('upGo').disabled = false; prog.hidden = true;
+  $('upFile').value = ''; $('upNote').value = '';
+  msg.textContent = ok + ' file berhasil diunggah.';
+  await loadItems();
+  $('upFolderNew').value = '';
+  fillFolderSel('upFolderSel', 'upFolderNew', folder);
+  showTab('lib');
+};
+
+/* ---------- Alat Ambil Frame (dari index.html milikmu) ---------- */
+const vid = $('vid'), photo = $('photo'), seek = $('seek'), cv = $('cv');
+let fps = 30, shotTime = 0, blob = null, isPhoto = false, dataUrl = '';
+
+function fmt(t){ const m = Math.floor(t/60), s = t - m*60; return m + ':' + (s<10?'0':'') + s.toFixed(3); }
+function pad(n, l){ n = String(n); while (n.length < (l||2)) n = '0' + n; return n; }
+
+function openProcessor(it){
+  current = it;
+  isPhoto = it.type !== 'video';
+  $('mainViews').hidden = true;
+  $('procView').hidden = false;
+  fillInfo(it);
+  $('editCard').hidden = true;
+  $('playbtn').textContent = 'Putar';
+  editingUse = ''; $('useDate').value = ''; $('useErr').textContent = '';
+  renderUses();
+  $('result').hidden = true; $('edtCard').hidden = true; E.src = null; $('perr').textContent = '';
+  vid.hidden = isPhoto; photo.hidden = !isPhoto; $('vctl').hidden = isPhoto;
+  $('grab').textContent = isPhoto ? 'Edit foto' : 'Ambil frame & edit';
+  if (isPhoto) { vid.removeAttribute('src'); vid.load(); photo.src = it.url; }
+  else { photo.removeAttribute('src'); vStage = 0; setVideoSrc(); }
+  window.scrollTo(0, 0);
+}
+function closeProcessor(){
+  vid.pause(); vid.removeAttribute('src'); vid.load(); photo.removeAttribute('src');
+  current = null; blob = null; E.src = null; $('edtCard').hidden = true;
+  $('procView').hidden = true; $('mainViews').hidden = false;
+}
+$('back').onclick = closeProcessor;
+
+function fillInfo(it){
+  $('pName').textContent = it.name || 'Tanpa nama';
+  $('pInfo').textContent = (it.type === 'video' ? 'Video' : 'Foto') + ' · diunggah ' + fmtDate(it.ms) + (it.folder ? ' · folder ' + it.folder : '');
+  $('pNote').textContent = it.note || '';
+  $('pNote').hidden = !it.note;
+  $('pId').textContent = it.publicId ? 'ID Cloudinary: ' + it.publicId : '';
+  $('pId').hidden = !it.publicId;
+  $('copyId').hidden = !it.publicId;
+  $('idMsg').textContent = '';
+}
+
+// Video: tahap 0 = file asli; tahap 1 = versi MP4 H.264 dari Cloudinary; tahap 2 = file asli tanpa CORS (hanya putar)
+function altUrl(u){
+  return u.replace('/upload/', '/upload/f_mp4,vc_h264,ac_aac/').replace(/\.[^./]+$/, '.mp4');
+}
+function setVideoSrc(){
+  const u = current.url;
+  if (vStage === 0) { vid.crossOrigin = 'anonymous'; vid.src = u; }
+  else if (vStage === 1) { $('perr').textContent = 'Format asli tidak bisa diputar, mencoba versi MP4…'; vid.crossOrigin = 'anonymous'; vid.src = altUrl(u); }
+  else { vid.removeAttribute('crossorigin'); vid.src = u; }
+}
+$('playbtn').onclick = () => {
+  if (vid.paused) { vid.muted = false; vid.play().catch(() => {}); } else vid.pause();
+};
+vid.addEventListener('play', () => { $('playbtn').textContent = 'Jeda'; });
+vid.addEventListener('pause', () => { $('playbtn').textContent = 'Putar'; });
+
+$('copyId').onclick = async () => {
+  if (!current || !current.publicId) return;
+  try { await navigator.clipboard.writeText(current.publicId); $('idMsg').textContent = 'ID disalin. Tempel di kotak pencarian Media Library Cloudinary.'; }
+  catch (e) { window.prompt('Salin ID ini:', current.publicId); }
+};
+$('openFile').onclick = () => { if (current) window.open(current.url, '_blank', 'noopener'); };
+
+// Riwayat pemakaian: setiap pemakaian = satu entri {id, date, at}. Tanggal yang sama boleh berulang.
+let editingUse = '';
+function cloneUses(){ return (current.uses || []).map(x => ({ ...x })); }
+function sortedUses(it){
+  return (it.uses || []).slice().sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0));
+}
+function renderUses(){
+  const box = $('useList'); box.innerHTML = '';
+  if (!current) return;
+  const list = sortedUses(current);
+  $('useSum').textContent = list.length
+    ? 'Dipakai ' + list.length + ' kali, terakhir ' + fmtDay(list[0].date) + '.'
+    : 'Belum pernah dipakai.';
+  list.forEach(u => {
+    const row = document.createElement('div'); row.className = 'urow';
+    if (editingUse === u.id) {
+      const inp = document.createElement('input'); inp.type = 'date'; inp.value = u.date;
+      const bs = document.createElement('button'); bs.className = 'main'; bs.textContent = 'Simpan';
+      const bc = document.createElement('button'); bc.textContent = 'Batal';
+      bs.onclick = () => {
+        if (!inp.value) { $('useErr').textContent = 'Pilih tanggalnya dulu.'; return; }
+        const prev = cloneUses(); u.date = inp.value; editingUse = ''; saveUses(prev);
+      };
+      bc.onclick = () => { editingUse = ''; $('useErr').textContent = ''; renderUses(); };
+      row.append(inp, bs, bc);
+    } else {
+      const t = document.createElement('span'); t.textContent = fmtDay(u.date);
+      const g = document.createElement('span'); g.style.display = 'flex'; g.style.gap = '8px';
+      const be = document.createElement('button'); be.textContent = 'Ubah';
+      const bd = document.createElement('button'); bd.className = 'danger'; bd.textContent = 'Hapus';
+      be.onclick = () => { editingUse = u.id; $('useErr').textContent = ''; renderUses(); };
+      bd.onclick = () => {
+        if (!confirm('Hapus catatan pemakaian tanggal ' + fmtDay(u.date) + '?')) return;
+        const prev = cloneUses(); current.uses = current.uses.filter(x => x.id !== u.id); saveUses(prev);
+      };
+      g.append(be, bd); row.append(t, g);
+    }
+    box.appendChild(row);
+  });
+}
+async function saveUses(prev){
+  $('useErr').textContent = '';
+  try { await updateDoc(doc(db, 'items', current.id), { uses: current.uses }); }
+  catch (e) {
+    current.uses = prev;
+    $('useErr').textContent = 'Gagal menyimpan: ' + (e.code || e.message);
+  }
+  renderUses(); render();
+}
+$('useAdd').onclick = () => {
+  if (!current) return;
+  const d = $('useDate').value;
+  if (!d) { $('useErr').textContent = 'Pilih tanggal pemakaian dulu.'; return; }
+  const prev = cloneUses();
+  current.uses = (current.uses || []).concat([{ id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), date: d, at: Date.now() }]);
+  $('useDate').value = '';
+  saveUses(prev);
+};
+
+// Edit detail item
+$('editBtn').onclick = () => {
+  if (!current) return;
+  $('edName').value = current.name || '';
+  $('edNote').value = current.note || '';
+  fillFolderSel('edFolderSel', 'edFolderNew', current.folder || '');
+  $('edFolderNew').value = ''; $('edErr').textContent = '';
+  $('editCard').hidden = false;
+  $('editCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+$('edCancel').onclick = () => { $('editCard').hidden = true; };
+$('edSave').onclick = async () => {
+  if (!current) return;
+  const name = $('edName').value.trim() || 'Tanpa nama';
+  const folder = folderValue('edFolderSel', 'edFolderNew');
+  if ($('edFolderSel').value === '__new__' && !folder) { $('edErr').textContent = 'Isi nama folder baru, atau pilih folder yang sudah ada.'; return; }
+  const note = $('edNote').value.trim(), tags = parseTags(note);
+  $('edSave').disabled = true;
+  try { await updateDoc(doc(db, 'items', current.id), { name, folder, note, tags }); }
+  catch (e) { $('edErr').textContent = 'Gagal menyimpan: ' + (e.code || e.message); $('edSave').disabled = false; return; }
+  $('edSave').disabled = false;
+  Object.assign(current, { name, folder, note, tags });
+  fillInfo(current);
+  $('editCard').hidden = true;
+  render();
+};
+$('del').onclick = async () => {
+  if (!current) return;
+  if (!confirm('Hapus "' + (current.name || 'item ini') + '" dari koleksi? File di Cloudinary tidak ikut terhapus. Jika ingin menghapusnya juga, batalkan dulu dan salin ID Cloudinary-nya.')) return;
+  try { await deleteDoc(doc(db, 'items', current.id)); }
+  catch (e) { $('perr').textContent = 'Gagal menghapus: ' + (e.code || e.message); return; }
+  closeProcessor(); await loadItems();
+};
+
+photo.addEventListener('error', () => { if (isPhoto && current) $('perr').textContent = 'Foto tidak bisa dimuat. Periksa koneksi atau format file.'; });
+vid.addEventListener('error', () => {
+  if (isPhoto || !current || !vid.getAttribute('src')) return;
+  if (vStage < 2) { vStage++; setVideoSrc(); return; }
+  const c = vid.error ? vid.error.code : '?';
+  $('perr').textContent = 'Video tidak bisa dimuat (kode ' + c + '). Periksa koneksi, atau format video belum didukung browser ini.';
+});
+vid.addEventListener('loadedmetadata', () => {
+  $('perr').textContent = vStage === 2 ? 'Video bisa diputar, tetapi browser memblokir pengambilan frame (CORS).' : '';
+  seek.max = vid.duration; seek.value = 0;
+  $('tdur').textContent = fmt(vid.duration); $('tcur').textContent = fmt(0);
+  vid.currentTime = 0.001;
+});
+seek.addEventListener('input', () => { vid.currentTime = parseFloat(seek.value); });
+vid.addEventListener('timeupdate', () => { seek.value = vid.currentTime; $('tcur').textContent = fmt(vid.currentTime); });
+function step(d){ vid.pause(); vid.currentTime = Math.min(Math.max(0, vid.currentTime + d/fps), vid.duration); }
+$('m1').onclick = () => step(-1);
+$('p1').onclick = () => step(1);
+
+if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+  vid.addEventListener('play', () => {
+    let last = null, n = 0, sum = 0;
+    function cb(now, meta){
+      if (last !== null && meta.mediaTime > last) { const d = meta.mediaTime - last; if (d > 0.005 && d < 0.2) { sum += d; n++; } }
+      last = meta.mediaTime;
+      if (n < 20 && !vid.paused) vid.requestVideoFrameCallback(cb);
+      else if (n >= 5) fps = Math.round(n/sum);
+    }
+    vid.requestVideoFrameCallback(cb);
+  });
+}
+
+function fillNow(){ const d = new Date(); $('td').value = d.getDate(); $('tm').value = d.getMonth()+1; $('ty').value = d.getFullYear(); $('th').value = d.getHours(); $('tn').value = d.getMinutes(); $('tsc').value = d.getSeconds(); }
+function cl(id, lo, hi){ let v = parseInt($(id).value, 10); if (isNaN(v)) v = lo; return Math.min(hi, Math.max(lo, v)); }
+function stampText(){
+  let y, mo, da, h, mi, s, d;
+  const mode = $('tmode').value;
+  if (mode === 'manual') {
+    y = cl('ty',1900,9999); mo = cl('tm',1,12); da = cl('td',1,new Date(y,mo,0).getDate());
+    h = cl('th',0,23); mi = cl('tn',0,59); s = cl('tsc',0,59);
+  } else {
+    d = (mode === 'upload' && current) ? new Date(current.ms) : new Date();
+    y = d.getFullYear(); mo = d.getMonth()+1; da = d.getDate(); h = d.getHours(); mi = d.getMinutes(); s = d.getSeconds();
+  }
+  return pad(da) + '/' + pad(mo) + '/' + pad(y,4) + ', ' + pad(h) + ':' + pad(mi) + ':' + pad(s);
+}
+$('tmode').addEventListener('change', function(){ $('tman').hidden = this.value !== 'manual'; });
+$('tnow').onclick = fillNow; fillNow();
+
+function b64Text(){ return $('pre').checked ? dataUrl : dataUrl.replace(/^data:[^,]*,/, ''); }
+function showB64(){ const t = b64Text(); $('b64').value = t; $('b64info').textContent = t.length.toLocaleString('id-ID') + ' karakter'; }
+$('pre').addEventListener('change', showB64);
+$('b64').addEventListener('focus', function(){ this.select(); });
+$('copy').onclick = async () => {
+  const t = b64Text(); if (!t) return;
+  try { await navigator.clipboard.writeText(t); $('msg').textContent = 'Base64 disalin.'; return; } catch (e) {}
+  const ta = $('b64'); let ok = false; ta.focus(); ta.select();
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  $('msg').textContent = ok ? 'Base64 disalin.' : 'Gagal menyalin otomatis. Teks sudah terpilih, salin secara manual.';
+};
+$('share').onclick = async () => {
+  const t = b64Text(); if (!t) return;
+  const nm = (current && current.name) || 'frame';
+  if (!navigator.share) { $('msg').textContent = 'Fitur bagikan tidak didukung di browser ini. Gunakan tombol Salin.'; return; }
+  try { await navigator.share({ title: nm, text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  try {
+    const fl = new File([t], nm + '_base64.txt', { type: 'text/plain' });
+    if (navigator.canShare && navigator.canShare({ files: [fl] })) { await navigator.share({ files: [fl] }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  $('msg').textContent = 'Gagal membagikan. Gunakan tombol Salin.';
+};
+
+/* ---------- Editor foto: crop (rasio 640:852), posisi, rotasi, zoom ---------- */
+const OW = 640, OH = 852, RAT = OH / OW, EMIN = 20;
+const eWrap = $('eWrap'), eCv = $('eCv'), eCtx = eCv.getContext('2d'), eCropEl = $('eCrop');
+const E = { src:null, w:0, h:0, deg:0, mode:'expand', ox:0, oy:0, SW:0, SH:0, sc:1, zu:1, zm:1, auto:true, crop:{ x:0, y:0, w:0, h:0 } };
+const eclamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function edStage(){
+  const r = E.deg * Math.PI / 180, c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+  if (E.mode === 'fixed') return [E.w, E.h];
+  return [Math.round(E.w * c + E.h * sn), Math.round(E.w * sn + E.h * c)];
+}
+function edPaint(c, x0, y0){
+  c.save(); c.translate(-x0, -y0); c.translate(E.SW / 2 + E.ox, E.SH / 2 + E.oy);
+  c.rotate(E.deg * Math.PI / 180); c.scale(E.zm, E.zm);
+  c.drawImage(E.src, -E.w / 2, -E.h / 2, E.w, E.h); c.restore();
+}
+function edDraw(){
+  eCtx.fillStyle = $('eBg').value; eCtx.fillRect(0, 0, E.SW, E.SH); edPaint(eCtx, 0, 0);
+}
+function edMaxCrop(){
+  let w, h;
+  if (E.SW / E.SH > OW / OH) { h = E.SH; w = Math.round(h / RAT); }
+  else { w = E.SW; h = Math.round(w * RAT); }
+  w = Math.min(w, E.SW); h = Math.min(h, E.SH);
+  return { x: Math.round((E.SW - w) / 2), y: Math.round((E.SH - h) / 2), w, h };
+}
+function edClampCrop(){
+  const c = E.crop;
+  let w = Math.round(c.w);
+  w = Math.min(w, E.SW, Math.floor(E.SH / RAT));
+  w = Math.max(w, Math.min(EMIN, E.SW));
+  const h = Math.min(Math.round(w * RAT), E.SH);
+  c.w = w; c.h = h;
+  c.x = eclamp(Math.round(c.x), 0, E.SW - w); c.y = eclamp(Math.round(c.y), 0, E.SH - h);
+}
+function edMinZoom(){
+  const r = E.deg * Math.PI / 180, c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+  return Math.max(1, (E.SW * c + E.SH * sn) / E.w, (E.SW * sn + E.SH * c) / E.h) * 1.002;
+}
+function edClampOff(){
+  if (!E.auto || !E.src) return;
+  const r = E.deg * Math.PI / 180, rc = Math.cos(r), rs = Math.sin(r), c = Math.abs(rc), sn = Math.abs(rs);
+  const mu = Math.max(0, (E.w * E.zm - (E.SW * c + E.SH * sn)) / 2), mv = Math.max(0, (E.h * E.zm - (E.SW * sn + E.SH * c)) / 2);
+  const u = eclamp(E.ox * rc + E.oy * rs, -mu, mu), v = eclamp(-E.ox * rs + E.oy * rc, -mv, mv);
+  E.ox = u * rc - v * rs; E.oy = u * rs + v * rc;
+}
+function edApplyZoom(){
+  if (!E.src) return;
+  E.zm = E.auto ? Math.max(E.zu, edMinZoom()) : E.zu;
+  edClampOff();
+  $('eZs').value = E.zm;
+  if (document.activeElement !== $('eZn')) $('eZn').value = Math.round(E.zm * 100);
+}
+function edBox(){
+  const c = E.crop;
+  eCropEl.style.left = c.x * E.sc + 'px'; eCropEl.style.top = c.y * E.sc + 'px';
+  eCropEl.style.width = c.w * E.sc + 'px'; eCropEl.style.height = c.h * E.sc + 'px';
+  $('eOut').textContent = 'Crop ' + c.w + ' × ' + c.h + ' px menjadi hasil 640 × 852 px' + (c.w < OW ? ' (diperbesar, bisa terlihat buram)' : '') + '.';
+}
+function edUI(){
+  edBox();
+  for (const k of ['x', 'y', 'w', 'h']) { const el = $('eC' + k); if (document.activeElement !== el) el.value = E.crop[k]; }
+  $('eStage').textContent = 'Kanvas: ' + E.SW + ' × ' + E.SH + ' px';
+  $('eOff').textContent = Math.round(E.ox) + ', ' + Math.round(E.oy);
+}
+function edLayout(){
+  const prev = E.crop.w ? edMaxCrop() : null;
+  const wasMax = prev && E.crop.w === prev.w && E.crop.h === prev.h;
+  [E.SW, E.SH] = edStage();
+  eCv.width = E.SW; eCv.height = E.SH;
+  const maxW = Math.min(window.innerWidth - 60, 680), maxH = window.innerHeight * 0.6;
+  E.sc = Math.min(maxW / E.SW, maxH / E.SH, 1);
+  eWrap.style.width = E.SW * E.sc + 'px'; eWrap.style.height = E.SH * E.sc + 'px';
+  if (!E.crop.w || wasMax) E.crop = edMaxCrop(); else edClampCrop();
+  edApplyZoom(); edDraw(); edUI();
+}
+function edSetSource(s, w, h){
+  E.src = s; E.w = w; E.h = h; E.deg = 0; E.mode = 'expand'; E.ox = 0; E.oy = 0; E.zu = 1; E.zm = 1;
+  E.auto = $('eAuto').checked; E.crop = { x:0, y:0, w:0, h:0 };
+  $('eRs').value = 0; $('eRn').value = 0; $('eZs').value = 1; $('eZn').value = 100; $('eMsg').textContent = '';
+  document.querySelector('input[name=eMode][value=expand]').checked = true;
+  edLayout();
+}
+function edRender(){
+  const out = document.createElement('canvas'); out.width = E.crop.w; out.height = E.crop.h;
+  const c = out.getContext('2d'); c.fillStyle = $('eBg').value; c.fillRect(0, 0, out.width, out.height);
+  edPaint(c, E.crop.x, E.crop.y);
+  return out;
+}
+function edSetDeg(v){
+  v = parseFloat(v); if (isNaN(v)) v = 0;
+  E.deg = eclamp(v, -180, 180); $('eRs').value = E.deg;
+  if (document.activeElement !== $('eRn')) $('eRn').value = E.deg;
+  if (E.src) edLayout();
+}
+$('eRs').oninput = e => { $('eRn').value = e.target.value; edSetDeg(e.target.value); };
+$('eRn').oninput = e => edSetDeg(e.target.value);
+$('eRn').onblur = () => { $('eRn').value = E.deg; };
+$('eR90m').onclick = () => edSetDeg(((E.deg - 90 + 540) % 360) - 180);
+$('eR90p').onclick = () => edSetDeg(((E.deg + 90 + 540) % 360) - 180);
+$('eRReset').onclick = () => edSetDeg(0);
+document.querySelectorAll('input[name=eMode]').forEach(r => r.onchange = () => { E.mode = r.value; if (E.src) edLayout(); });
+$('eBg').oninput = () => { if (E.src) edDraw(); };
+for (const k of ['x', 'y', 'w']) {
+  $('eC' + k).oninput = e => {
+    if (!E.src) return;
+    const v = parseInt(e.target.value, 10); if (isNaN(v)) return;
+    E.crop[k] = v; edClampCrop(); edBox();
+  };
+}
+for (const k of ['x', 'y', 'w', 'h']) $('eC' + k).onblur = edUI;
+$('eCrReset').onclick = () => { if (E.src) { E.crop = edMaxCrop(); $('eMsg').textContent = ''; edUI(); } };
+$('eCrExact').onclick = () => {
+  if (!E.src) return;
+  if (E.SW < OW || E.SH < OH) { E.crop = edMaxCrop(); $('eMsg').textContent = 'Kanvas lebih kecil dari 640 × 852 px, crop diset ke ukuran maksimal.'; }
+  else { E.crop.w = OW; E.crop.h = OH; edClampCrop(); $('eMsg').textContent = ''; }
+  edUI();
+};
+const edNudge = (dx, dy) => { if (!E.src) return; E.ox += dx; E.oy += dy; edClampOff(); edDraw(); edUI(); };
+$('ePl').onclick = () => edNudge(-10, 0); $('ePr').onclick = () => edNudge(10, 0);
+$('ePu').onclick = () => edNudge(0, -10); $('ePd').onclick = () => edNudge(0, 10);
+$('ePReset').onclick = () => { E.ox = E.oy = 0; if (E.src) { edDraw(); edUI(); } };
+$('eZs').oninput = e => { E.zu = parseFloat(e.target.value); edApplyZoom(); edDraw(); edUI(); };
+$('eZn').oninput = e => { const v = parseFloat(e.target.value); if (isNaN(v)) return; E.zu = eclamp(v / 100, 1, 5); edApplyZoom(); edDraw(); edUI(); };
+$('eZn').onblur = () => { $('eZn').value = Math.round(E.zm * 100); };
+$('eAuto').onchange = e => { E.auto = e.target.checked; if (E.src) { edApplyZoom(); edDraw(); edUI(); } };
+
+let eDrag = null;
+eWrap.addEventListener('pointerdown', e => {
+  if (!E.src) return;
+  const hd = e.target.dataset && e.target.dataset.h;
+  eDrag = { h: hd || null, sx: e.clientX, sy: e.clientY, c: { ...E.crop }, ox: E.ox, oy: E.oy };
+  eWrap.setPointerCapture(e.pointerId); eWrap.style.cursor = 'grabbing';
+});
+eWrap.addEventListener('pointermove', e => {
+  if (!eDrag) return;
+  const dx = (e.clientX - eDrag.sx) / E.sc, dy = (e.clientY - eDrag.sy) / E.sc;
+  if (!eDrag.h) { E.ox = eDrag.ox + dx; E.oy = eDrag.oy + dy; edClampOff(); edDraw(); edUI(); return; }
+  const s = eDrag.c, R = s.x + s.w, B = s.y + s.h;
+  const west = eDrag.h.includes('w'), north = eDrag.h.includes('n');
+  const maxW = Math.min(west ? R : E.SW - s.x, (north ? B : E.SH - s.y) / RAT);
+  const w = Math.round(eclamp(west ? s.w - dx : s.w + dx, Math.min(EMIN, maxW), maxW));
+  const h = Math.round(w * RAT);
+  E.crop = { x: west ? R - w : s.x, y: north ? B - h : s.y, w, h };
+  edClampCrop(); edUI();
+});
+const eEnd = () => { eDrag = null; eWrap.style.cursor = 'grab'; };
+eWrap.addEventListener('pointerup', eEnd); eWrap.addEventListener('pointercancel', eEnd);
+window.addEventListener('resize', () => { if (E.src) edLayout(); });
+
+/* ---------- Hasil akhir 640x852 (+ time stamp) ---------- */
+let baseInfo = '';
+function stampOn(cx){
+  const txt = stampText();
+  const fs = 18 / 0.716; cx.font = fs + 'px Arial, sans-serif';
+  const sx = 236 / cx.measureText(txt).width;
+  const pos = $('pos').value, mg = 8; let bx = 202, by = 415;
+  if (pos === 'tl') { bx = mg; by = mg; } else if (pos === 'tr') { bx = 640 - 236 - mg; by = mg; }
+  else if (pos === 'bl') { bx = mg; by = 852 - 22 - mg; } else if (pos === 'br') { bx = 640 - 236 - mg; by = 852 - 22 - mg; }
+  cx.fillStyle = 'rgba(0,0,0,0.5)'; cx.fillRect(bx, by, 236, 22);
+  cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+  cx.save(); cx.translate(bx + 118, by + 18); cx.scale(sx, 1); cx.fillText(txt, 0, 0); cx.restore();
+}
+function encode(){
+  return new Promise((res, rej) => {
+    try {
+      cv.toBlob(b => {
+        if (!b) { $('perr').textContent = 'Gambar gagal dibuat.'; res(false); return; }
+        blob = b;
+        const fr = new FileReader(); fr.onload = () => { dataUrl = fr.result; showB64(); res(true); }; fr.readAsDataURL(b);
+      }, 'image/jpeg', $('rq').value / 100);
+    } catch (e) { rej(e); }
+  });
+}
+function updInfo(){ $('info').textContent = baseInfo + (blob ? ' · ' + Math.round(blob.size / 1024) + ' KB' : ''); }
+$('rq').oninput = () => { $('rqv').textContent = $('rq').value; };
+$('rq').onchange = async () => {
+  if ($('result').hidden) return;
+  try { if (await encode()) { updInfo(); $('img').hidden = true; $('msg').textContent = ''; } }
+  catch (e) { $('perr').textContent = 'Gagal memproses: ' + (e.message || e); }
+};
+async function finishResult(){
+  $('perr').textContent = '';
+  try {
+    const out = edRender();
+    cv.width = 640; cv.height = 852;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = '#000'; cx.fillRect(0, 0, 640, 852);
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(out, 0, 0, 640, 852);
+    if ($('ts').checked) stampOn(cx);
+    baseInfo = isPhoto ? '640×852 px, foto' : '640×852 px, pada ' + fmt(shotTime);
+    $('msg').textContent = ''; $('img').hidden = true;
+    if (!(await encode())) return;
+    updInfo();
+    $('result').hidden = false;
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) {
+    $('perr').textContent = 'Gagal memproses: ' + (e.message || e);
+  }
+}
+function setEditorSource(){
+  try {
+    let s, w, h;
+    if (isPhoto) { s = photo; w = photo.naturalWidth; h = photo.naturalHeight; }
+    else {
+      vid.pause();
+      w = vid.videoWidth; h = vid.videoHeight;
+      if (w && h) {
+        s = document.createElement('canvas'); s.width = w; s.height = h;
+        s.getContext('2d').drawImage(vid, 0, 0, w, h);
+        shotTime = vid.currentTime;
+      }
+    }
+    if (!w || !h) { $('perr').textContent = 'Media belum selesai dimuat. Tunggu sebentar lalu coba lagi.'; return false; }
+    const t = document.createElement('canvas'); t.width = t.height = 1;
+    const tc = t.getContext('2d'); tc.drawImage(s, 0, 0, 1, 1); tc.getImageData(0, 0, 1, 1);
+    edSetSource(s, w, h);
+    return true;
+  } catch (e) {
+    $('perr').textContent = (e && e.name === 'SecurityError')
+      ? 'Browser memblokir pembacaan gambar dari file ini (CORS). Pastikan file diunggah ke Cloudinary dan bisa diakses publik.'
+      : 'Gagal memproses: ' + (e.message || e);
+    return false;
+  }
+}
+$('grab').onclick = () => {
+  $('perr').textContent = '';
+  if (!setEditorSource()) return;
+  $('result').hidden = true;
+  $('edtCard').hidden = false;
+  $('edtCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+$('quick').onclick = async () => {
+  $('perr').textContent = '';
+  if (!setEditorSource()) return;
+  await finishResult();
+};
+$('eMake').onclick = () => { if (E.src) finishResult(); };
+$('eClose').onclick = () => { $('edtCard').hidden = true; };
+
+$('save').onclick = () => {
+  if (!blob) return;
+  const nm = (current && current.name) || 'frame';
+  const fn = isPhoto ? nm + '_foto.jpg' : nm + '_' + shotTime.toFixed(3).replace('.', '-') + 's.jpg';
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  $('msg').textContent = 'Mengunduh ' + fn + '. Jika tidak terunduh (iPhone), tekan lama gambar di bawah lalu simpan.';
+  $('img').src = URL.createObjectURL(blob); $('img').hidden = false;
+};
+</script>
+</body>
+</html>
